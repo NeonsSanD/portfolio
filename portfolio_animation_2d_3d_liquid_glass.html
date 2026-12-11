@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mathéo Dubois — Animateur 2D, Artiste &amp; Créateur 3D</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts : Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            void: '#0a0a0c',
+            sun: '#facc15',
+            coral: '#fb7185',
+            crimson: '#f43f5e',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-void: #0a0a0c;
+      --accent-yellow: #facc15;
+      --accent-rose: #fb7185;
+      --glass-bg: rgba(255, 255, 255, 0.035);
+      --glass-bg-hover: rgba(255, 255, 255, 0.065);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: #f4f4f6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Halos lumineux d'arrière-plan */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(130px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.34;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -25px) scale(1.06); }
+      100% { transform: translate(-20px, 20px) scale(0.96); }
+    }
+
+    /* Grain subtil sur le fond pour le relief */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.025;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Effet Liquid Glass avancé */
+    .liquid-glass {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.065) 0%,
+        rgba(255, 255, 255, 0.02) 50%,
+        rgba(255, 255, 255, 0.045) 100%
+      );
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 10px 35px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 var(--glass-highlight),
+        inset 0 0 20px rgba(255, 255, 255, 0.015);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease,
+                  background 0.35s ease;
+    }
+
+    /* Brique cliquable Liquid Glass : reflet spéculaire suivant le curseur + balayage lumineux */
+    .glass-brick {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .glass-brick::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(250, 204, 21, 0.16),
+        rgba(251, 113, 133, 0.11) 42%,
+        transparent 75%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .glass-brick::after {
+      content: "";
+      position: absolute;
+      top: -120%;
+      left: -60%;
+      width: 55%;
+      height: 320%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.14) 50%,
+        transparent 100%
+      );
+      transform: rotate(24deg) translateX(-140%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .glass-brick:hover::before {
+      opacity: 1;
+    }
+
+    .glass-brick:hover::after {
+      transform: rotate(24deg) translateX(460%);
+    }
+
+    .glass-brick:hover {
+      transform: translateY(-4px) scale(1.008);
+      border-color: rgba(250, 204, 21, 0.42);
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.09) 0%,
+        rgba(255, 255, 255, 0.03) 50%,
+        rgba(250, 204, 21, 0.06) 100%
+      );
+      box-shadow:
+        0 20px 45px -12px rgba(0, 0, 0, 0.85),
+        0 0 30px -8px rgba(251, 113, 133, 0.28),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .glass-brick:active {
+      transform: translateY(-1px) scale(0.995);
+    }
+
+    /* Zoom fluide sur l'aperçu visuel des cartes */
+    .card-media-zoom {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .glass-brick:hover .card-media-zoom {
+      transform: scale(1.06);
+    }
+
+    /* Transition fluide entre la page principale et les pages de catégories */
+    .view-transition {
+      animation: viewFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Apparition douce au scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Barre de défilement personnalisée */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(250, 204, 21, 0.4);
+    }
+
+    /* Animation onde showreel démo */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    .play-pulse::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(250, 204, 21, 0.6);
+      animation: pulseRing 2.4s infinite;
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-yellow-400/30 selection:text-yellow-200">
+
+  <!-- Halos lumineux d'ambiance -->
+  <div class="ambient-orb w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] bg-yellow-400/30 -top-24 -left-24"></div>
+  <div class="ambient-orb w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] bg-rose-500/25 top-[35%] -right-28" style="animation-delay: -6s;"></div>
+  <div class="ambient-orb w-[300px] h-[300px] sm:w-[460px] sm:h-[460px] bg-amber-300/20 bottom-[-10%] left-[20%]" style="animation-delay: -11s;"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- =========================================================
+       1. BARRE DE NAVIGATION FLOTTANTE EN LIQUID GLASS
+  ========================================================== -->
+  <header class="fixed top-4 inset-x-0 z-40 px-4 sm:px-6">
+    <nav class="max-w-6xl mx-auto liquid-glass rounded-full px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Logo / Nom -->
+      <a href="#top" id="brand-home-link" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-full bg-gradient-to-tr from-yellow-400 to-rose-400 flex items-center justify-center text-zinc-950 font-display font-bold text-sm shadow-md shadow-yellow-400/20 group-hover:scale-105 transition-transform" id="nav-initials">
+          MD
+        </span>
+        <span class="font-display font-semibold tracking-tight text-white text-sm sm:text-base" id="nav-artist-name">
+          Mathéo Dubois
+        </span>
+      </a>
+
+      <!-- Liens desktop -->
+      <div class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-300">
+        <a href="#showreel" class="nav-anchor hover:text-yellow-300 transition-colors">Showreel</a>
+        <a href="#categories" class="nav-anchor hover:text-yellow-300 transition-colors">Univers &amp; Créations</a>
+        <a href="#apropos" class="nav-anchor hover:text-yellow-300 transition-colors">À propos</a>
+        <a href="#contact" class="nav-anchor hover:text-yellow-300 transition-colors">Contact</a>
+      </div>
+
+      <!-- Actions droites -->
+      <div class="flex items-center gap-2">
+        <button
+          id="open-editor-btn"
+          type="button"
+          title="Personnaliser le portfolio ou ajouter une création"
+          class="glass-brick px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-200 bg-white/5 border border-white/10 flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5 text-yellow-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden sm:inline">Ajouter / Éditer</span>
+        </button>
+
+        <a
+          href="#contact"
+          class="nav-anchor px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-zinc-950 bg-gradient-to-r from-yellow-300 via-yellow-400 to-rose-400 hover:brightness-110 transition-all shadow-lg shadow-yellow-400/15"
+        >
+          Me contacter
+        </a>
+
+        <!-- Bouton Menu Mobile -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Ouvrir le menu"
+          class="md:hidden p-2 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Menu mobile déroulant -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-6xl mx-auto mt-2 liquid-glass rounded-3xl p-4 flex-col gap-2 text-sm font-medium text-zinc-200">
+      <a href="#showreel" class="mobile-nav-link nav-anchor px-3 py-2 rounded-xl hover:bg-white/10">Showreel</a>
+      <a href="#categories" class="mobile-nav-link nav-anchor px-3 py-2 rounded-xl hover:bg-white/10">Univers &amp; Créations</a>
+      <a href="#apropos" class="mobile-nav-link nav-anchor px-3 py-2 rounded-xl hover:bg-white/10">À propos</a>
+      <a href="#contact" class="mobile-nav-link nav-anchor px-3 py-2 rounded-xl hover:bg-white/10">Contact</a>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VUE 1 : PAGE PRINCIPALE DU PORTFOLIO
+  ========================================================== -->
+  <main id="home-view" class="relative z-10 pt-28 sm:pt-36 pb-20 px-4 sm:px-6 view-transition">
+
+    <!-- =========================================================
+         HERO & SHOWREEL (EMPLACEMENT VIERGE PRÊT POUR TA VIDÉO)
+    ========================================================== -->
+    <section id="showreel" class="max-w-6xl mx-auto mb-24 sm:mb-32">
+      <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12 reveal visible">
+        <!-- Badge rôle -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass text-xs font-medium text-zinc-200 mb-6">
+          <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+          <span id="hero-badge">Animateur 2D · Artiste &amp; Créateur 3D</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.12] mb-5">
+          Mathéo <span class="bg-gradient-to-r from-yellow-300 via-amber-200 to-rose-400 bg-clip-text text-transparent">Dubois</span>
+        </h1>
+
+        <p id="hero-subtitle" class="text-zinc-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-7">
+          Passionné par une multitude d'univers visuels et narratifs, avec <span class="text-yellow-300 font-medium">Cyberpunk 2077</span> comme référence esthétique majeure. Je conçois des personnages, des environnements et des séquences animées en 2D et 3D.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="#categories" class="px-6 py-3 rounded-full text-sm font-semibold text-zinc-950 bg-gradient-to-r from-yellow-300 to-rose-400 hover:brightness-110 transition-all shadow-lg shadow-rose-500/15">
+            Explorer mes catégories
+          </a>
+          <button
+            id="configure-reel-btn"
+            type="button"
+            class="glass-brick px-5 py-3 rounded-full text-sm font-medium text-zinc-200 liquid-glass flex items-center gap-2"
+          >
+            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Ajouter ma vidéo Showreel
+          </button>
+        </div>
+      </div>
+
+      <!-- Cadre Showreel Vierge & Minimaliste en Liquid Glass -->
+      <div class="reveal visible max-w-5xl mx-auto">
+        <div class="liquid-glass rounded-3xl p-2.5 sm:p-4 relative">
+          <div id="showreel-container" class="relative aspect-video w-full rounded-2xl overflow-hidden bg-zinc-950/90 border border-dashed border-white/15 group">
+            <!-- État vide épuré prêt à recevoir la vidéo -->
+            <div id="showreel-empty-slot" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-zinc-950 via-[#100f14] to-zinc-950">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full liquid-glass glass-brick flex items-center justify-center text-zinc-300 mb-4 border border-white/15" id="empty-slot-trigger">
+                <svg class="w-7 h-7 sm:w-8 sm:h-8 text-yellow-300/90" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <p class="font-display font-semibold text-base sm:text-lg text-white">Showreel — Emplacement Vidéo</p>
+              <p class="text-xs sm:text-sm text-zinc-400 max-w-md mt-1">
+                Espace réservé pour ta bande démo. Clique sur « Ajouter ma vidéo Showreel » dès que ton montage est prêt.
+              </p>
+
+              <!-- Repères discrets 16:9 -->
+              <div class="absolute top-4 left-4 text-[11px] font-mono text-zinc-500">16:9 · READY</div>
+              <div class="absolute bottom-4 right-4 text-[11px] font-mono text-zinc-500">SHOWREEL SLOT</div>
+            </div>
+
+            <!-- Lecteur vidéo actif une fois qu'un lien YouTube/Vimeo/MP4 est ajouté -->
+            <div id="showreel-player-wrapper" class="hidden absolute inset-0 bg-black"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. SECTION CATÉGORIES (CLIC -> OUVRE LA PAGE DÉDIÉE)
+    ========================================================== -->
+    <section id="categories" class="max-w-6xl mx-auto mb-24 sm:mb-32">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-yellow-400">Portfolio</span>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">Mes Univers &amp; Catégories</h2>
+        </div>
+        <p class="text-sm text-zinc-400 max-w-md">
+          Sélectionne une brique pour ouvrir la galerie dédiée et découvrir toutes mes créations dans ce domaine.
+        </p>
+      </div>
+
+      <!-- Grille des 5 briques catégories en Liquid Glass -->
+      <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <!-- Injecté dynamiquement en JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. SECTION À PROPOS
+    ========================================================== -->
+    <section id="apropos" class="max-w-6xl mx-auto mb-24 sm:mb-32">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Colonne gauche : Démarche & Univers -->
+        <div class="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-9 reveal flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-semibold uppercase tracking-widest text-rose-400 mb-2">À propos</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-4">
+              Entre narration 2D expressive et mondes 3D immersifs.
+            </h2>
+            <div id="about-bio" class="space-y-4 text-zinc-300 text-sm sm:text-base leading-relaxed">
+              <p>
+                Animateur 2D, artiste et créateur 3D, je puise mon inspiration dans une grande diversité d'univers graphiques et narratifs, avec <strong class="text-yellow-300 font-medium">Cyberpunk 2077</strong> comme référence majeure pour son sens de l'atmosphère, ses contrastes néon et sa mise en scène.
+              </p>
+              <p>
+                Du <span class="text-white font-medium">Concept Art</span> à la réalisation de <span class="text-white font-medium">Shortfilms</span>, j'aime construire des images fortes où le mouvement, la lumière et le caractère des personnages racontent une histoire dès le premier regard.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mt-8 pt-6 border-t border-white/10">
+            <div>
+              <p class="font-display text-xl sm:text-2xl font-bold text-yellow-300">2D &amp; 3D</p>
+              <p class="text-xs text-zinc-400 mt-0.5">Approche hybride</p>
+            </div>
+            <div>
+              <p class="font-display text-xl sm:text-2xl font-bold text-rose-400">Concept</p>
+              <p class="text-xs text-zinc-400 mt-0.5">Univers &amp; ambiance</p>
+            </div>
+            <div>
+              <p class="font-display text-xl sm:text-2xl font-bold text-white">2026</p>
+              <p class="text-xs text-zinc-400 mt-0.5">Ouvert aux projets</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colonne droite : Spécialités & Outils -->
+        <div class="lg:col-span-5 liquid-glass rounded-3xl p-6 sm:p-9 reveal flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-semibold uppercase tracking-widest text-yellow-400 mb-2">Savoir-faire</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-5">Domaines &amp; Pipeline</h3>
+
+            <div class="space-y-3">
+              <div class="glass-brick p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-yellow-400/15 border border-yellow-400/30 flex items-center justify-center text-yellow-300 font-display font-bold text-sm shrink-0">2D</span>
+                <div>
+                  <p class="text-sm font-semibold text-white">Animation 2D &amp; Story</p>
+                  <p class="text-xs text-zinc-400">Mouvement expressif, timing, FX &amp; mise en scène</p>
+                </div>
+              </div>
+
+              <div class="glass-brick p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-rose-400/15 border border-rose-400/30 flex items-center justify-center text-rose-300 font-display font-bold text-sm shrink-0">3D</span>
+                <div>
+                  <p class="text-sm font-semibold text-white">Création 3D &amp; Rendu</p>
+                  <p class="text-xs text-zinc-400">Modélisation, éclairage atmosphérique &amp; animation</p>
+                </div>
+              </div>
+
+              <div class="glass-brick p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-200 font-display font-bold text-sm shrink-0">CA</span>
+                <div>
+                  <p class="text-sm font-semibold text-white">Concept Art &amp; Direction Visuelle</p>
+                  <p class="text-xs text-zinc-400">Recherches d'univers, chara-design &amp; moodboards</p>
+                </div>
+              </div>
+
+              <div class="glass-brick p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-zinc-200 font-display font-bold text-sm shrink-0">SF</span>
+                <div>
+                  <p class="text-sm font-semibold text-white">Shortfilms &amp; Réalisation</p>
+                  <p class="text-xs text-zinc-400">De l'idée originale au montage et compositing final</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. SECTION CONTACT & RÉSEAUX (@Neons_san)
+    ========================================================== -->
+    <section id="contact" class="max-w-5xl mx-auto">
+      <div class="liquid-glass rounded-3xl p-6 sm:p-10 reveal">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Infos & Réseaux -->
+          <div class="lg:col-span-5 space-y-5">
+            <span class="text-xs font-semibold uppercase tracking-widest text-yellow-400">Contact</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">
+              Échangeons autour d'un projet ou d'une collab.
+            </h2>
+            <p class="text-sm text-zinc-400 leading-relaxed">
+              Disponible pour des projets d'animation 2D/3D, du concept art, des collaborations créatives ou toute opportunité en studio.
+            </p>
+
+            <!-- Copier email -->
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2">
+              <span id="contact-email-display" class="text-xs sm:text-sm font-medium text-zinc-200 truncate">
+                Matheodubois.priv@gmail.com
+              </span>
+              <button
+                id="copy-email-btn"
+                type="button"
+                class="glass-brick shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-yellow-400/20 text-yellow-200 border border-yellow-400/40"
+              >
+                Copier
+              </button>
+            </div>
+
+            <!-- Réseaux sociaux -->
+            <div class="pt-2">
+              <p class="text-xs uppercase tracking-wider text-zinc-500 mb-3">Retrouve-moi sous <span class="text-zinc-300 font-medium">@Neons_san</span></p>
+              <div class="flex flex-wrap gap-2.5">
+                <a href="https://www.tiktok.com/@Neons_san" target="_blank" rel="noopener noreferrer" class="glass-brick px-4 py-2 rounded-full text-xs font-medium text-zinc-200 bg-white/5 border border-white/10 hover:text-yellow-200">
+                  TikTok ↗
+                </a>
+                <a href="https://www.youtube.com/@Neons_san" target="_blank" rel="noopener noreferrer" class="glass-brick px-4 py-2 rounded-full text-xs font-medium text-zinc-200 bg-white/5 border border-white/10 hover:text-rose-200">
+                  YouTube ↗
+                </a>
+                <a href="https://www.instagram.com/@Neons_san" target="_blank" rel="noopener noreferrer" class="glass-brick px-4 py-2 rounded-full text-xs font-medium text-zinc-200 bg-white/5 border border-white/10 hover:text-yellow-200">
+                  Instagram ↗
+                </a>
+                <a href="https://www.linkedin.com/in/dubois-matheo/" target="_blank" rel="noopener noreferrer" class="glass-brick px-4 py-2 rounded-full text-xs font-medium text-zinc-200 bg-white/5 border border-white/10 hover:text-rose-200">
+                  LinkedIn ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulaire de contact -->
+          <form id="contact-form" class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sender-name" class="block text-xs font-medium text-zinc-300 mb-1.5">Nom ou Studio</label>
+                <input
+                  id="sender-name"
+                  type="text"
+                  required
+                  placeholder="Ex. Camille · Studio Nova"
+                  class="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-yellow-400/50 transition-colors"
+                />
+              </div>
+              <div>
+                <label for="sender-email" class="block text-xs font-medium text-zinc-300 mb-1.5">Adresse email</label>
+                <input
+                  id="sender-email"
+                  type="email"
+                  required
+                  placeholder="vous@studio.com"
+                  class="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-yellow-400/50 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="sender-message" class="block text-xs font-medium text-zinc-300 mb-1.5">Message</label>
+              <textarea
+                id="sender-message"
+                rows="4"
+                required
+                placeholder="Parle-moi de ton projet, d'une opportunité ou d'une collaboration..."
+                class="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-rose-400/50 transition-colors resize-none"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-7 py-3 rounded-full text-sm font-semibold text-zinc-950 bg-gradient-to-r from-yellow-300 via-yellow-400 to-rose-400 hover:brightness-110 transition-all shadow-lg shadow-yellow-400/15"
+            >
+              Envoyer le message
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       VUE 2 : PAGE GALERIE DÉDIÉE D'UNE CATÉGORIE
+  ========================================================== -->
+  <section id="category-page-view" class="hidden relative z-10 pt-28 sm:pt-36 pb-24 px-4 sm:px-6 min-h-screen view-transition">
+    <div class="max-w-6xl mx-auto">
+      <!-- Fil d'Ariane & Bouton Retour -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <button
+          id="back-to-home-btn"
+          type="button"
+          class="glass-brick liquid-glass px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-2"
+        >
+          <svg class="w-4 h-4 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Retour au portfolio
+        </button>
+
+        <!-- Navigation rapide entre les 5 catégories -->
+        <div id="category-switcher-pills" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- En-tête de la catégorie -->
+      <div class="liquid-glass rounded-3xl p-6 sm:p-9 mb-10 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div>
+            <span id="cat-page-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-400/15 text-yellow-300 border border-yellow-400/35 mb-3">
+              Galerie dédiée
+            </span>
+            <h1 id="cat-page-title" class="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight">
+              Concept Art
+            </h1>
+            <p id="cat-page-description" class="text-zinc-300 text-sm sm:text-base max-w-2xl mt-3 leading-relaxed">
+              Recherches visuelles, environnements, chara-design et explorations d'ambiances.
+            </p>
+          </div>
+
+          <button
+            id="add-to-current-cat-btn"
+            type="button"
+            class="shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-zinc-950 bg-gradient-to-r from-yellow-300 to-rose-400 hover:brightness-110 transition-all shadow-lg shadow-yellow-400/15"
+          >
+            + Ajouter une création ici
+          </button>
+        </div>
+      </div>
+
+      <!-- Grille des créations de cette catégorie -->
+      <div id="category-creations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <!-- Créations injectées dynamiquement -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Pied de page minimaliste -->
+  <footer class="relative z-10 border-t border-white/10 py-8 px-4 sm:px-6 text-center text-xs text-zinc-500">
+    <p>© 2026 <span id="footer-name" class="text-zinc-300">Mathéo Dubois</span> (@Neons_san) — Animateur 2D, Artiste &amp; Créateur 3D.</p>
+  </footer>
+
+  <!-- =========================================================
+       MODALE DÉTAIL D'UNE CRÉATION (LIQUID GLASS)
+  ========================================================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-8 relative border border-white/20">
+      <button
+        id="close-project-modal"
+        type="button"
+        aria-label="Fermer"
+        class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/60 border border-white/15 text-zinc-200 hover:text-white hover:border-yellow-400/50 flex items-center justify-center transition-colors"
+      >
+        ✕
+      </button>
+
+      <!-- Aperçu visuel grand format -->
+      <div id="modal-visual" class="w-full aspect-video rounded-2xl overflow-hidden mb-6 border border-white/10 bg-zinc-900"></div>
+
+      <div class="flex flex-wrap items-center gap-2.5 mb-3">
+        <span id="modal-category" class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-400/15 text-yellow-300 border border-yellow-400/35"></span>
+        <span id="modal-year" class="text-xs text-zinc-400 font-mono"></span>
+      </div>
+
+      <h3 id="modal-title" class="font-display text-2xl sm:text-3xl font-bold text-white mb-3"></h3>
+      <p id="modal-description" class="text-sm sm:text-base text-zinc-300 leading-relaxed mb-6"></p>
+
+      <!-- Étapes / Breakdown -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 mb-5">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-rose-300 mb-2">Notes de création &amp; Pipeline</h4>
+        <p id="modal-breakdown" class="text-xs sm:text-sm text-zinc-300 leading-relaxed"></p>
+      </div>
+
+      <!-- Logiciels -->
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Outils utilisés</h4>
+        <div id="modal-tools" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALE CONFIGURATION SHOWREEL (YOUTUBE / VIMEO)
+  ========================================================== -->
+  <div id="reel-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-6 relative">
+      <button id="close-reel-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center">✕</button>
+      <h3 class="font-display text-xl font-bold text-white mb-2">Intégrer ta vidéo Showreel</h3>
+      <p class="text-xs text-zinc-400 mb-4">Colle un lien YouTube ou Vimeo dès que ta bande démo est prête pour l'afficher dans le cadre principal.</p>
+      <input
+        id="reel-url-input"
+        type="url"
+        placeholder="https://www.youtube.com/watch?v=... ou https://vimeo.com/..."
+        class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-yellow-400/50 mb-4"
+      />
+      <div class="flex items-center justify-end gap-2">
+        <button id="reset-reel-btn" type="button" class="px-4 py-2 rounded-full text-xs text-zinc-300 hover:bg-white/10">Laisser vide</button>
+        <button id="save-reel-btn" type="button" class="px-5 py-2 rounded-full text-xs font-semibold text-zinc-950 bg-gradient-to-r from-yellow-300 to-rose-400">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALE AJOUTER UNE CRÉATION / ÉDITER LE PROFIL
+  ========================================================== -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button id="close-editor-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center">✕</button>
+
+      <h3 class="font-display text-2xl font-bold text-white mb-1">Gérer mon portfolio</h3>
+      <p class="text-xs text-zinc-400 mb-6">Ajoute tes créations dans chacune de tes 5 catégories (sauvegardé dans ton navigateur).</p>
+
+      <!-- Ajouter une création -->
+      <form id="add-project-form" class="space-y-3 mb-7 pb-6 border-b border-white/10">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-yellow-400">1. Ajouter une création à une catégorie</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Titre de la création</label>
+            <input id="new-proj-title" type="text" required placeholder="Ex. Night City Alley — Mood Study" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Catégorie de destination</label>
+            <select id="new-proj-category" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white">
+              <option value="Concept Art">Concept Art</option>
+              <option value="Shortfilm">Shortfilm</option>
+              <option value="Animation 2D">Animation 2D</option>
+              <option value="3D">3D</option>
+              <option value="Projet Autres">Projet Autres</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Outils / Logiciels</label>
+            <input id="new-proj-tools" type="text" placeholder="Blender, Clip Studio Paint, After Effects" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Lien image ou vidéo YouTube/Vimeo</label>
+            <input id="new-proj-media" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Description</label>
+          <textarea id="new-proj-desc" rows="2" required placeholder="Intention artistique, ambiance, technique..." class="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-semibold text-zinc-950 bg-gradient-to-r from-yellow-300 to-rose-400">
+            + Ajouter la création
+          </button>
+          <button id="reset-all-btn" type="button" class="text-xs text-zinc-400 hover:text-rose-400 underline">
+            Réinitialiser les exemples
+          </button>
+        </div>
+      </form>
+
+      <!-- Identité -->
+      <div class="space-y-3">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-rose-400">2. Modifier mes infos rapides</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Nom affiché</label>
+            <input id="edit-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Email de contact</label>
+            <input id="edit-email" type="email" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+        </div>
+        <button id="save-profile-btn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-yellow-400/20 text-yellow-200 border border-yellow-400/40 hover:bg-yellow-400/30">
+          Mettre à jour
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALE CONFIGURATION SHOWREEL (YOUTUBE / VIMEO)
+  ========================================================== -->
+  <div id="reel-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-6 relative">
+      <button id="close-reel-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center">✕</button>
+      <h3 class="font-display text-xl font-bold text-white mb-2">Configurer ta Showreel</h3>
+      <p class="text-xs text-zinc-400 mb-4">Colle un lien YouTube ou Vimeo pour tester ta bande démo directement dans le lecteur.</p>
+      <input
+        id="reel-url-input"
+        type="url"
+        placeholder="https://www.youtube.com/watch?v=... ou https://vimeo.com/..."
+        class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-yellow-400/50 mb-4"
+      />
+      <div class="flex items-center justify-end gap-2">
+        <button id="reset-reel-btn" type="button" class="px-4 py-2 rounded-full text-xs text-zinc-300 hover:bg-white/10">Démo par défaut</button>
+        <button id="save-reel-btn" type="button" class="px-5 py-2 rounded-full text-xs font-semibold text-zinc-950 bg-gradient-to-r from-yellow-300 to-rose-400">Appliquer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALE PERSONNALISER / AJOUTER UN PROJET (LOCALSTORAGE)
+  ========================================================== -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button id="close-editor-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center">✕</button>
+
+      <h3 class="font-display text-2xl font-bold text-white mb-1">Personnaliser mon portfolio</h3>
+      <p class="text-xs text-zinc-400 mb-6">Tes modifications sont sauvegardées automatiquement dans ton navigateur.</p>
+
+      <!-- Identité -->
+      <div class="space-y-3 mb-7 pb-6 border-b border-white/10">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-yellow-400">1. Identité &amp; Contact</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Ton nom / pseudo</label>
+            <input id="edit-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Ton email</label>
+            <input id="edit-email" type="email" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Accroche sous le titre</label>
+          <input id="edit-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+        </div>
+        <button id="save-profile-btn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-yellow-400/20 text-yellow-200 border border-yellow-400/40 hover:bg-yellow-400/30">
+          Enregistrer l'identité
+        </button>
+      </div>
+
+      <!-- Ajouter un projet -->
+      <form id="add-project-form" class="space-y-3">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-rose-400">2. Ajouter un nouveau projet</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Titre du projet</label>
+            <input id="new-proj-title" type="text" required placeholder="Ex. Course sur les toits" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Catégorie</label>
+            <select id="new-proj-category" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white">
+              <option value="Animation 2D">Animation 2D</option>
+              <option value="3D">3D</option>
+              <option value="Concept Art">Concept Art</option>
+              <option value="Dessins">Dessins</option>
+              <option value="Projet Pro">Projet Pro</option>
+              <option value="Projets">Projets</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Logiciels (séparés par virgule)</label>
+            <input id="new-proj-tools" type="text" placeholder="Blender, After Effects" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">URL d'image (optionnel)</label>
+            <input id="new-proj-image" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Description</label>
+          <textarea id="new-proj-desc" rows="2" required placeholder="Contexte artistique et intention..." class="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-semibold text-zinc-950 bg-gradient-to-r from-yellow-300 to-rose-400">
+            + Ajouter au portfolio
+          </button>
+          <button id="reset-all-btn" type="button" class="text-xs text-zinc-400 hover:text-rose-400 underline">
+            Réinitialiser les données démo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="liquid-glass px-4 py-3 rounded-2xl border border-yellow-400/40 text-xs sm:text-sm font-medium text-white flex items-center gap-2.5 shadow-xl">
+      <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+      <span id="toast-message">Action effectuée</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LOGIQUE JAVASCRIPT COMPLETE (MULTI-PAGES & LIQUID GLASS)
+  ========================================================== -->
+  <script>
+    // Les 5 catégories exactes demandées
+    const CATEGORY_META = [
+      {
+        id: "concept-art",
+        name: "Concept Art",
+        tagline: "Environnements, ambiances néon & recherches de personnages",
+        description: "Explorations visuelles, moodboards, études de lumière et design d'univers inspirés par la science-fiction et Cyberpunk 2077.",
+        svgType: "concept",
+        palette: ["#facc15", "#fb7185"]
+      },
+      {
+        id: "shortfilm",
+        name: "Shortfilm",
+        tagline: "Courts-métrages, narration visuelle & mise en scène",
+        description: "Mes films courts et séquences narratives complètes, de l'animatique initiale jusqu'au montage sonore et au compositing.",
+        svgType: "film",
+        palette: ["#fb7185", "#facc15"]
+      },
+      {
+        id: "animation-2d",
+        name: "Animation 2D",
+        tagline: "Mouvement image par image, acting & FX 2D",
+        description: "Séquences d'animation 2D, tests d'acting, effets dynamiques et études de timing.",
+        svgType: "anim2d",
+        palette: ["#fde047", "#f43f5e"]
+      },
+      {
+        id: "3d",
+        name: "3D",
+        tagline: "Modélisation, éclairage atmosphérique & animation 3D",
+        description: "Créations 3D, environnements stylisés ou réalistes, rigging et rendus éclairés avec soin.",
+        svgType: "model3d",
+        palette: ["#facc15", "#fb7185"]
+      },
+      {
+        id: "projet-autres",
+        name: "Projet Autres",
+        tagline: "Expérimentations graphiques, illustrations & projets hybrides",
+        description: "Projets personnels, collaborations, recherches graphiques et créations transversales hors cadre.",
+        svgType: "pro",
+        palette: ["#fb7185", "#fde047"]
+      }
+    ];
+
+    // Créations d'exemple classées dans chacune des 5 catégories
+    const DEFAULT_PROJECTS = [
+      {
+        id: 101,
+        title: "Secteur 09 — Ambiance Nocturne",
+        category: "Concept Art",
+        year: "2026",
+        tools: ["Concept Art", "Éclairage Néon", "Atmosphère"],
+        description: "Recherche d'environnement urbain nocturne inspirée de l'esthétique Cyberpunk 2077, axée sur les reflets humides et les contrastes jaune/magenta.",
+        breakdown: "Composition en valeurs → Blocage des perspectives → Travail des sources lumineuses néon et brouillard volumétrique.",
+        palette: ["#facc15", "#fb7185"],
+        svgType: "concept"
+      },
+      {
+        id: 102,
+        title: "Silhouette & Chara-Design Cyber",
+        category: "Concept Art",
+        year: "2026",
+        tools: ["Chara-Design", "Croquis", "Couleur"],
+        description: "Exploration de costumes, d'implants et de lignes de force pour un protagoniste évoluant dans un univers futuriste.",
+        breakdown: "Planche de silhouettes → Variations chromatiques → Rendu final de présentation.",
+        palette: ["#fde047", "#f43f5e"],
+        svgType: "drawing"
+      },
+      {
+        id: 201,
+        title: "Neon Rain — Court-Métrage",
+        category: "Shortfilm",
+        year: "2026",
+        tools: ["Réalisation", "2D / 3D", "Compositing"],
+        description: "Court-métrage atmosphérique mêlant décors 3D immersifs et animation 2D expressive autour d'une course-poursuite sous la pluie.",
+        breakdown: "Storyboard & animatique → Décors et caméras 3D → Animation des personnages et compositing final.",
+        palette: ["#fb7185", "#facc15"],
+        svgType: "film"
+      },
+      {
+        id: 301,
+        title: "Impact & Mouvement — Séquence 2D",
+        category: "Animation 2D",
+        year: "2026",
+        tools: ["Animation 2D", "24 fps", "FX"],
+        description: "Séquence d'action animée image par image mettant l'accent sur l'anticipation, les smears et l'énergie des poses clés.",
+        breakdown: "Rough animation → Clean-up → Mise en couleur et effets lumineux.",
+        palette: ["#facc15", "#fb7185"],
+        svgType: "anim2d"
+      },
+      {
+        id: 302,
+        title: "Acting & Expressions — Test 2D",
+        category: "Animation 2D",
+        year: "2025",
+        tools: ["Animation 2D", "Acting", "Timing"],
+        description: "Étude de jeu d'acteur centrée sur le regard, les micro-expressions et la fluidité des transitions.",
+        breakdown: "Recherche de poses clés → Intervalles et rythme → Finalisation.",
+        palette: ["#fde047", "#fb7185"],
+        svgType: "drawing"
+      },
+      {
+        id: 401,
+        title: "Ruelle Synthwave — Scène 3D",
+        category: "3D",
+        year: "2026",
+        tools: ["Modélisation 3D", "Lighting", "Rendu"],
+        description: "Création d'un décor 3D complet avec travail poussé sur les matériaux émissifs, les reflets et l'ambiance cinématographique.",
+        breakdown: "Modélisation des assets → Texturing & shaders → Éclairage et rendu final.",
+        palette: ["#facc15", "#f43f5e"],
+        svgType: "model3d"
+      },
+      {
+        id: 501,
+        title: "Identité Visuelle & Expérimentations",
+        category: "Projet Autres",
+        year: "2026",
+        tools: ["Design Graphique", "Motion", "Hybride"],
+        description: "Série de recherches graphiques, d'affiches et de tests visuels explorant de nouvelles textures et compositions.",
+        breakdown: "Expérimentations formelles → Assemblage graphique → Déclinaisons visuelles.",
+        palette: ["#fb7185", "#facc15"],
+        svgType: "pro"
+      }
+    ];
+
+    const DEFAULT_PROFILE = {
+      name: "Mathéo Dubois",
+      email: "Matheodubois.priv@gmail.com",
+      reelUrl: ""
+    };
+
+    // État global
+    let state = {
+      currentView: "home", // "home" ou nom de la catégorie
+      profile: { ...DEFAULT_PROFILE },
+      projects: [...DEFAULT_PROJECTS]
+    };
+
+    function loadState() {
+      try {
+        const savedProfile = localStorage.getItem("matheo_portfolio_profile_v2");
+        const savedProjects = localStorage.getItem("matheo_portfolio_projects_v2");
+        if (savedProfile) state.profile = { ...DEFAULT_PROFILE, ...JSON.parse(savedProfile) };
+        if (savedProjects) state.projects = JSON.parse(savedProjects);
+      } catch (e) {
+        console.warn("Lecture localStorage ignorée :", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("matheo_portfolio_profile_v2", JSON.stringify(state.profile));
+        localStorage.setItem("matheo_portfolio_projects_v2", JSON.stringify(state.projects));
+      } catch (e) {
+        console.warn("Sauvegarde localStorage impossible :", e);
+      }
+    }
+
+    // Attache l'effet de reflet dynamique au curseur sur toutes les briques .glass-brick
+    function bindGlassBrickEffects(root = document) {
+      root.querySelectorAll(".glass-brick").forEach(brick => {
+        if (brick.dataset.glassBound) return;
+        brick.dataset.glassBound = "true";
+        brick.addEventListener("mousemove", e => {
+          const rect = brick.getBoundingClientRect();
+          brick.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+          brick.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+        });
+      });
+    }
+
+    // Génère le visuel SVG ou image/vidéo d'une carte
+    function createArtworkVisual(item, uid = "item") {
+      if (item.mediaUrl) {
+        const embed = parseVideoEmbed(item.mediaUrl);
+        if (embed) {
+          return `
+            <div class="w-full h-full relative bg-zinc-950 flex items-center justify-center">
+              <svg viewBox="0 0 640 360" class="w-full h-full object-cover card-media-zoom opacity-70" preserveAspectRatio="xMidYMid slice">
+                <rect width="640" height="360" fill="#101015" />
+                <circle cx="320" cy="180" r="95" fill="#facc15" fill-opacity="0.2" />
+                <circle cx="320" cy="180" r="42" fill="#fb7185" fill-opacity="0.85" />
+                <polygon points="310,162 310,198 342,180" fill="#0a0a0c" />
+              </svg>
+            </div>
+          `;
+        }
+        return `<img src="${item.mediaUrl}" alt="${item.title || item.name}" class="w-full h-full object-cover card-media-zoom" onerror="this.style.display='none'" />`;
+      }
+
+      const [c1, c2] = item.palette || ["#facc15", "#fb7185"];
+      const designs = {
+        anim2d: `
+          <circle cx="260" cy="145" r="95" fill="${c1}" fill-opacity="0.24"/>
+          <circle cx="430" cy="210" r="110" fill="${c2}" fill-opacity="0.24"/>
+          <path d="M120 260 C 220 70, 390 70, 500 245" stroke="${c1}" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M150 280 C 240 120, 380 120, 470 265" stroke="${c2}" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>
+          <circle cx="315" cy="138" r="22" fill="${c1}" fill-opacity="0.88"/>
+          <circle cx="255" cy="162" r="11" fill="${c2}" fill-opacity="0.7"/>
+        `,
+        model3d: `
+          <ellipse cx="320" cy="265" rx="140" ry="26" fill="${c1}" fill-opacity="0.18"/>
+          <polygon points="320,65 430,145 390,255 250,255 210,145" stroke="${c1}" stroke-width="2" fill="rgba(255,255,255,0.03)"/>
+          <line x1="320" y1="65" x2="320" y2="255" stroke="${c2}" stroke-width="1.5" stroke-opacity="0.75"/>
+          <line x1="210" y1="145" x2="430" y2="145" stroke="${c1}" stroke-width="1.5" stroke-opacity="0.55"/>
+          <circle cx="320" cy="145" r="34" stroke="${c2}" stroke-width="2" fill="${c2}" fill-opacity="0.18"/>
+        `,
+        concept: `
+          <circle cx="430" cy="105" r="46" fill="${c1}" fill-opacity="0.8"/>
+          <path d="M0 245 Q 170 165, 340 220 T 640 190 L 640 360 L 0 360 Z" fill="${c2}" fill-opacity="0.25"/>
+          <path d="M0 285 Q 220 215, 440 270 T 640 250 L 640 360 L 0 360 Z" fill="#0a0a0c" fill-opacity="0.88"/>
+          <rect x="275" y="135" width="44" height="72" rx="8" stroke="${c1}" stroke-width="2" fill="rgba(250,204,21,0.12)"/>
+        `,
+        drawing: `
+          <path d="M210 295 C 235 190, 295 110, 355 85" stroke="${c1}" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="362" cy="75" r="20" stroke="${c2}" stroke-width="2.5" fill="none"/>
+          <path d="M250 165 Q 320 140, 415 175" stroke="${c2}" stroke-width="2" fill="none"/>
+          <path d="M265 215 L 335 295 M 265 215 L 220 305" stroke="rgba(255,255,255,0.38)" stroke-width="2" stroke-linecap="round"/>
+        `,
+        pro: `
+          <rect x="145" y="85" width="350" height="190" rx="22" stroke="${c1}" stroke-width="2" fill="rgba(255,255,255,0.03)"/>
+          <polygon points="295,150 295,210 350,180" fill="${c2}" fill-opacity="0.88"/>
+          <line x1="180" y1="242" x2="460" y2="242" stroke="rgba(255,255,255,0.16)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="180" y1="242" x2="345" y2="242" stroke="${c1}" stroke-width="4" stroke-linecap="round"/>
+        `,
+        film: `
+          <circle cx="320" cy="180" r="115" stroke="${c1}" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+          <circle cx="320" cy="180" r="72" fill="url(#grad_${uid})"/>
+          <path d="M110 275 Q 320 190, 530 275" stroke="${c2}" stroke-width="2.5" fill="none"/>
+        `
+      };
+
+      const selected = designs[item.svgType] || designs.film;
+
+      return `
+        <svg viewBox="0 0 640 360" class="w-full h-full object-cover card-media-zoom" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="grad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="${c2}" stop-opacity="0.28" />
+            </linearGradient>
+          </defs>
+          <rect width="640" height="360" fill="#111116" />
+          <rect width="640" height="360" fill="url(#grad_${uid})" opacity="0.48" />
+          ${selected}
+        </svg>
+      `;
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-message");
+      toastMsg.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2800);
+    }
+
+    function renderProfile() {
+      const name = state.profile.name || DEFAULT_PROFILE.name;
+      const initials = name
+        .split(" ")
+        .map(part => part[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+
+      document.getElementById("nav-artist-name").textContent = name;
+      document.getElementById("nav-initials").textContent = initials || "MD";
+      document.getElementById("footer-name").textContent = name;
+      document.getElementById("contact-email-display").textContent = state.profile.email;
+
+      document.getElementById("edit-name").value = name;
+      document.getElementById("edit-email").value = state.profile.email;
+      document.getElementById("reel-url-input").value = state.profile.reelUrl || "";
+    }
+
+    // Rendu des 5 briques de catégories sur la page d'accueil
+    function renderCategoryBricks() {
+      const grid = document.getElementById("categories-grid");
+
+      grid.innerHTML = CATEGORY_META.map(cat => {
+        const count = state.projects.filter(p => p.category === cat.name).length;
+        const countLabel = count > 1 ? `${count} créations` : `${count} création`;
+
+        return `
+          <article
+            data-category-name="${cat.name}"
+            class="liquid-glass glass-brick rounded-3xl p-3.5 flex flex-col group"
+          >
+            <!-- Aperçu visuel avec zoom au survol -->
+            <div class="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 mb-4">
+              ${createArtworkVisual(cat, `cat_${cat.id}`)}
+
+              <div class="absolute top-3 left-3 z-10">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-black/70 backdrop-blur-md text-yellow-200 border border-yellow-400/35">
+                  ${countLabel}
+                </span>
+              </div>
+
+              <div class="absolute bottom-3 right-3 z-10">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-black/75 backdrop-blur-md text-white border border-white/20 group-hover:border-yellow-400/50 group-hover:text-yellow-200 transition-colors flex items-center gap-1">
+                  Ouvrir la page <span class="transition-transform group-hover:translate-x-0.5">→</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Titre & sous-titre de la brique catégorie -->
+            <div class="px-1.5 pb-1 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-bold text-xl text-white group-hover:text-yellow-300 transition-colors">
+                  ${cat.name}
+                </h3>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-1 leading-relaxed">
+                  ${cat.tagline}
+                </p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      bindGlassBrickEffects(grid);
+
+      // Clic sur une brique -> navigation vers sa page dédiée
+      grid.querySelectorAll("article").forEach(card => {
+        card.addEventListener("click", () => {
+          navigateToCategory(card.dataset.categoryName);
+        });
+      });
+    }
+
+    // Navigation vers la page dédiée d'une catégorie
+    function navigateToCategory(categoryName) {
+      const meta = CATEGORY_META.find(c => c.name === categoryName);
+      if (!meta) return;
+
+      state.currentView = categoryName;
+
+      // Bascule d'affichage entre la vue accueil et la page catégorie
+      document.getElementById("home-view").classList.add("hidden");
+      const catView = document.getElementById("category-page-view");
+      catView.classList.remove("hidden");
+
+      // Mise à jour de l'en-tête de catégorie
+      document.getElementById("cat-page-title").textContent = meta.name;
+      document.getElementById("cat-page-description").textContent = meta.description;
+
+      // Pilules pour passer d'une catégorie à l'autre directement depuis la page
+      const switcher = document.getElementById("category-switcher-pills");
+      switcher.innerHTML = CATEGORY_META.map(c => {
+        const active = c.name === categoryName;
+        return `
+          <button
+            type="button"
+            data-switch-cat="${c.name}"
+            class="glass-brick px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+              active
+                ? "bg-gradient-to-r from-yellow-400/25 to-rose-400/25 text-yellow-200 border border-yellow-400/55"
+                : "bg-white/[0.04] text-zinc-300 border border-white/10 hover:text-white"
+            }"
+          >
+            ${c.name}
+          </button>
+        `;
+      }).join("");
+
+      bindGlassBrickEffects(switcher);
+      switcher.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => navigateToCategory(btn.dataset.switchCat));
+      });
+
+      // Rendu des créations de cette catégorie
+      renderCategoryCreations(categoryName);
+
+      // Remonter tout en haut avec fluidité
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Retour vers la page principale du portfolio
+    function navigateToHome(scrollTargetSelector = null) {
+      state.currentView = "home";
+      document.getElementById("category-page-view").classList.add("hidden");
+      document.getElementById("home-view").classList.remove("hidden");
+      renderCategoryBricks();
+
+      if (scrollTargetSelector) {
+        const target = document.querySelector(scrollTargetSelector);
+        if (target) {
+          setTimeout(() => target.scrollIntoView({ behavior: "smooth" }), 50);
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Rendu de la grille interne d'une page catégorie
+    function renderCategoryCreations(categoryName) {
+      const grid = document.getElementById("category-creations-grid");
+      const items = state.projects.filter(p => p.category === categoryName);
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full liquid-glass rounded-3xl p-10 text-center">
+            <p class="font-display text-lg font-semibold text-white mb-1">Aucune création dans « ${categoryName} » pour le moment</p>
+            <p class="text-xs sm:text-sm text-zinc-400 mb-5">Clique sur « + Ajouter une création ici » pour publier ta première pièce.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(project => `
+        <article
+          data-project-id="${project.id}"
+          class="liquid-glass glass-brick rounded-3xl p-3 flex flex-col group"
+        >
+          <div class="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 mb-3.5">
+            ${createArtworkVisual(project, `proj_${project.id}`)}
+            <div class="absolute bottom-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/75 backdrop-blur-md text-white border border-white/20">
+                Inspecter →
+              </span>
+            </div>
+          </div>
+
+          <div class="px-1.5 pb-1 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h3 class="font-display font-semibold text-base sm:text-lg text-white group-hover:text-yellow-200 transition-colors line-clamp-1">
+                  ${project.title}
+                </h3>
+                <span class="text-xs font-mono text-zinc-500 shrink-0">${project.year}</span>
+              </div>
+              <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                ${project.description}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mt-3.5 pt-3 border-t border-white/[0.07]">
+              ${project.tools.slice(0, 3).map(tool => `
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/[0.04] text-zinc-300 border border-white/[0.07]">
+                  ${tool}
+                </span>
+              `).join("")}
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      bindGlassBrickEffects(grid);
+
+      grid.querySelectorAll("article").forEach(card => {
+        card.addEventListener("click", () => {
+          const id = Number(card.dataset.projectId);
+          const project = state.projects.find(p => p.id === id);
+          if (project) openProjectModal(project);
+        });
+      });
+    }
+
+    // Ouverture modale détail d'une création
+    function openProjectModal(project) {
+      const modal = document.getElementById("project-modal");
+      const visualBox = document.getElementById("modal-visual");
+      const embed = parseVideoEmbed(project.mediaUrl);
+
+      if (embed) {
+        visualBox.innerHTML = `
+          <iframe src="${embed}" class="w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${project.title}"></iframe>
+        `;
+      } else {
+        visualBox.innerHTML = createArtworkVisual(project, `modal_${project.id}`);
+      }
+
+      document.getElementById("modal-category").textContent = project.category;
+      document.getElementById("modal-year").textContent = project.year;
+      document.getElementById("modal-title").textContent = project.title;
+      document.getElementById("modal-description").textContent = project.description;
+      document.getElementById("modal-breakdown").textContent =
+        project.breakdown || "Étapes de recherche, mise en mouvement et rendu final.";
+
+      document.getElementById("modal-tools").innerHTML = project.tools.map(t => `
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/5 border border-white/15 text-zinc-200">${t}</span>
+      `).join("");
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById("project-modal");
+      document.getElementById("modal-visual").innerHTML = "";
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function parseVideoEmbed(url) {
+      if (!url) return null;
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+      }
+      const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vimeoMatch) {
+        return `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`;
+      }
+      return null;
+    }
+
+    // Affichage Showreel (reste vide tant qu'aucune vidéo n'est renseignée)
+    function renderShowreelSlot() {
+      const emptySlot = document.getElementById("showreel-empty-slot");
+      const wrapper = document.getElementById("showreel-player-wrapper");
+      const embedUrl = parseVideoEmbed(state.profile.reelUrl);
+
+      if (embedUrl) {
+        emptySlot.classList.add("hidden");
+        wrapper.classList.remove("hidden");
+        wrapper.innerHTML = `
+          <iframe
+            src="${embedUrl}"
+            class="w-full h-full border-0"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowfullscreen
+            title="Showreel Mathéo Dubois"
+          ></iframe>
+        `;
+      } else {
+        wrapper.classList.add("hidden");
+        wrapper.innerHTML = "";
+        emptySlot.classList.remove("hidden");
+      }
+    }
+
+    function copyEmailToClipboard() {
+      const email = state.profile.email;
+      const tempInput = document.createElement("textarea");
+      tempInput.value = email;
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Email copié : ${email}`);
+      } catch (err) {
+        showToast("Impossible de copier automatiquement.");
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderProfile();
+      renderShowreelSlot();
+      renderCategoryBricks();
+      bindGlassBrickEffects(document);
+
+      // Navigation depuis le logo ou les ancres du menu
+      document.getElementById("brand-home-link").addEventListener("click", e => {
+        if (state.currentView !== "home") {
+          e.preventDefault();
+          navigateToHome();
+        }
+      });
+
+      document.querySelectorAll(".nav-anchor").forEach(anchor => {
+        anchor.addEventListener("click", e => {
+          const href = anchor.getAttribute("href");
+          if (state.currentView !== "home") {
+            e.preventDefault();
+            navigateToHome(href);
+          }
+        });
+      });
+
+      document.getElementById("back-to-home-btn").addEventListener("click", () => {
+        navigateToHome("#categories");
+      });
+
+      // Menu mobile
+      const mobileBtn = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      mobileBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+        mobileMenu.classList.toggle("flex");
+      });
+      document.querySelectorAll(".mobile-nav-link").forEach(link => {
+        link.addEventListener("click", () => {
+          mobileMenu.classList.add("hidden");
+          mobileMenu.classList.remove("flex");
+        });
+      });
+
+      // Modale Showreel
+      const reelModal = document.getElementById("reel-modal");
+      const openReelModal = () => {
+        reelModal.classList.remove("hidden");
+        reelModal.classList.add("flex");
+      };
+      document.getElementById("configure-reel-btn").addEventListener("click", openReelModal);
+      document.getElementById("empty-slot-trigger").addEventListener("click", openReelModal);
+      document.getElementById("close-reel-modal").addEventListener("click", () => {
+        reelModal.classList.add("hidden");
+        reelModal.classList.remove("flex");
+      });
+      document.getElementById("save-reel-btn").addEventListener("click", () => {
+        state.profile.reelUrl = document.getElementById("reel-url-input").value.trim();
+        saveState();
+        renderShowreelSlot();
+        reelModal.classList.add("hidden");
+        reelModal.classList.remove("flex");
+        showToast(state.profile.reelUrl ? "Showreel intégrée !" : "Emplacement Showreel vidé");
+      });
+      document.getElementById("reset-reel-btn").addEventListener("click", () => {
+        state.profile.reelUrl = "";
+        document.getElementById("reel-url-input").value = "";
+        saveState();
+        renderShowreelSlot();
+        reelModal.classList.add("hidden");
+        reelModal.classList.remove("flex");
+        showToast("Emplacement Showreel laissé vide");
+      });
+
+      // Modale détail projet
+      document.getElementById("close-project-modal").addEventListener("click", closeProjectModal);
+      document.getElementById("project-modal").addEventListener("click", e => {
+        if (e.target.id === "project-modal") closeProjectModal();
+      });
+
+      // Modale Éditeur / Ajout création
+      const editorModal = document.getElementById("editor-modal");
+      const openEditorWithCategory = (preselectedCat = null) => {
+        if (preselectedCat) {
+          document.getElementById("new-proj-category").value = preselectedCat;
+        }
+        editorModal.classList.remove("hidden");
+        editorModal.classList.add("flex");
+      };
+
+      document.getElementById("open-editor-btn").addEventListener("click", () => {
+        openEditorWithCategory(state.currentView !== "home" ? state.currentView : "Concept Art");
+      });
+      document.getElementById("add-to-current-cat-btn").addEventListener("click", () => {
+        openEditorWithCategory(state.currentView);
+      });
+      document.getElementById("close-editor-modal").addEventListener("click", () => {
+        editorModal.classList.add("hidden");
+        editorModal.classList.remove("flex");
+      });
+      editorModal.addEventListener("click", e => {
+        if (e.target.id === "editor-modal") {
+          editorModal.classList.add("hidden");
+          editorModal.classList.remove("flex");
+        }
+      });
+
+      // Sauvegarde identité
+      document.getElementById("save-profile-btn").addEventListener("click", () => {
+        state.profile.name = document.getElementById("edit-name").value.trim() || DEFAULT_PROFILE.name;
+        state.profile.email = document.getElementById("edit-email").value.trim() || DEFAULT_PROFILE.email;
+        saveState();
+        renderProfile();
+        showToast("Informations mises à jour !");
+      });
+
+      // Ajout d'une nouvelle création
+      document.getElementById("add-project-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const title = document.getElementById("new-proj-title").value.trim();
+        const category = document.getElementById("new-proj-category").value;
+        const toolsRaw = document.getElementById("new-proj-tools").value.trim();
+        const mediaUrl = document.getElementById("new-proj-media").value.trim();
+        const description = document.getElementById("new-proj-desc").value.trim();
+
+        const catMeta = CATEGORY_META.find(c => c.name === category) || CATEGORY_META[0];
+        const tools = toolsRaw
+          ? toolsRaw.split(",").map(s => s.trim()).filter(Boolean)
+          : [category];
+
+        const newProject = {
+          id: Date.now(),
+          title,
+          category,
+          year: "2026",
+          tools,
+          mediaUrl: mediaUrl || null,
+          description,
+          breakdown: "Création ajoutée à la galerie.",
+          palette: catMeta.palette,
+          svgType: catMeta.svgType
+        };
+
+        state.projects.unshift(newProject);
+        saveState();
+        e.target.reset();
+        editorModal.classList.add("hidden");
+        editorModal.classList.remove("flex");
+
+        // Ouvre directement la page de la catégorie où la création a été ajoutée
+        navigateToCategory(category);
+        showToast(`« ${title} » ajouté dans ${category} !`);
+      });
+
+      // Réinitialisation
+      document.getElementById("reset-all-btn").addEventListener("click", () => {
+        localStorage.removeItem("matheo_portfolio_profile_v2");
+        localStorage.removeItem("matheo_portfolio_projects_v2");
+        state.profile = { ...DEFAULT_PROFILE };
+        state.projects = [...DEFAULT_PROJECTS];
+        renderProfile();
+        renderShowreelSlot();
+        if (state.currentView === "home") {
+          renderCategoryBricks();
+        } else {
+          renderCategoryCreations(state.currentView);
+        }
+        editorModal.classList.add("hidden");
+        editorModal.classList.remove("flex");
+        showToast("Portfolio réinitialisé");
+      });
+
+      // Touche Échap
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeProjectModal();
+          reelModal.classList.add("hidden");
+          reelModal.classList.remove("flex");
+          editorModal.classList.add("hidden");
+          editorModal.classList.remove("flex");
+        }
+      });
+
+      // Contact
+      document.getElementById("copy-email-btn").addEventListener("click", copyEmailToClipboard);
+      document.getElementById("contact-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const sender = document.getElementById("sender-name").value.trim();
+        e.target.reset();
+        showToast(`Merci ${sender}, ton message est prêt à être envoyé !`);
+      });
+
+      // Apparition au scroll
+      const observer = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+
+      document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+</html>
